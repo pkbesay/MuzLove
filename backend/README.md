@@ -36,6 +36,8 @@ The backend is intentionally published only on `127.0.0.1:18080`. On a VPS, put 
 - `POST /api/auth/logout` (Bearer access token required)
 - `GET /api/sync` (Bearer access token required)
 - `PUT /api/sync` (Bearer access token required)
+- `GET /api/tracks?page=0&size=20` (Bearer access token required; shared catalog plus the account's own uploads)
+- `GET /api/tracks/{id}/audio` (Bearer access token required; streams an accessible audio file)
 - `POST /api/tracks/uploads` (Bearer access token required, multipart form)
 
 ### Audio upload
@@ -53,6 +55,12 @@ The default maximum audio file size is 50 MiB. It can be changed with `MUZLOVE_M
 The server detects the supported container signature instead of trusting the submitted filename or MIME type. It generates a random filename, calculates SHA-256, rejects duplicate uploads by the same account, and stores audio outside the public web root. The supplied title, artist, album and duration are metadata from the client; the server does not decode or independently verify the audio duration in this first upload iteration.
 
 A successful upload returns HTTP 201 and the track metadata, including its new track ID. The storage path is never returned to the client.
+
+### Track catalog and audio playback
+
+`GET /api/tracks` returns a paginated list. Page numbering starts at `0`; the default page size is `20`, and the maximum is `100`. The response contains `items`, `page`, `size`, `totalElements`, `totalPages`, `first` and `last`. Each item includes its metadata and an `audioUrl`; private storage paths are never exposed. The list includes shared tracks and the authenticated account's own uploads, but never another account's uploads or soft-deleted tracks.
+
+`GET /api/tracks/{id}/audio` streams the original audio bytes with the stored media type and content length. Shared tracks and the authenticated account's own uploads are accessible. Unknown tracks, another account's private tracks, and missing audio files return HTTP 404. HTTP Range requests are not implemented in this iteration.
 
 ## File and database persistence
 
