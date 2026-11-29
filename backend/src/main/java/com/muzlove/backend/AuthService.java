@@ -304,7 +304,7 @@ public class AuthService {
     // ACCESS TOKEN AUTHENTICATION
     // =====================================================
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthSession authenticate(String rawToken) {
 
         if (rawToken == null
@@ -315,13 +315,29 @@ public class AuthService {
         }
 
         String tokenHash = hashToken(rawToken);
+        Instant now = Instant.now();
 
-        return authSessionRepository
+        Optional<AuthSession> sessionOptional = authSessionRepository
                 .findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(
                         tokenHash,
-                        Instant.now()
-                )
-                .orElse(null);
+                        now
+                );
+
+        if (sessionOptional.isEmpty()) {
+            return null;
+        }
+
+        AuthSession session = sessionOptional.get();
+
+        // Any successful authenticated API request counts as activity.
+        // Keep the 30-day idle window alive, but never revive an expired
+        // refresh session. The update is persisted by the transaction.
+        session.extendRefreshExpiry(
+                now,
+                now.plus(REFRESH_TOKEN_IDLE_LIFETIME)
+        );
+
+        return session;
     }
 
     // =====================================================
