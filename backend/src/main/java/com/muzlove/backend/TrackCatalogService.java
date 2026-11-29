@@ -12,7 +12,6 @@ import java.io.InputStream;
 @Service
 public class TrackCatalogService {
 
-    private static final int DEFAULT_PAGE_SIZE = 20;
     private static final int MAX_PAGE_SIZE = 100;
 
     private final TrackRepository trackRepository;
