@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 
 /** Клиент API авторизации. Локальный HTTP-сервер доступен только debug-сборке. */
 final class AuthApi {
-    private static final String DEBUG_BASE_URL = "https://engineering-automotive-conversation-removal.trycloudflare.com";
+    private static final String DEBUG_BASE_URL = "https://earrings-packed-cost-suggestions.trycloudflare.com";
 
     private AuthApi() {}
 
