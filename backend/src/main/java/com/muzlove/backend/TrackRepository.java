@@ -16,7 +16,7 @@ public interface TrackRepository extends JpaRepository<Track, Long> {
               + "and (t.owner is null or t.owner.id = :userId) "
               + "order by t.createdAt desc, t.id desc",
         countQuery = "select count(t) from Track t where t.deletedAt is null "
-                   + "and (t.owner is null or t.owner.id = :userId)"
+              + "and (t.owner is null or t.owner.id = :userId)"
     )
     Page<Track> findVisible(@Param("userId") Long userId, Pageable pageable);
 
