@@ -84,6 +84,7 @@ public class TrackController {
                 .contentType(contentType)
                 .contentLength(audio.sizeBytes())
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
                 .body(body);
     }
 
