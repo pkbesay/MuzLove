@@ -28,9 +28,14 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      MUZLOVE_STORAGE_PATH: /var/lib/muzlove/uploads
+      MUZLOVE_MAX_UPLOAD_BYTES: ${MUZLOVE_MAX_UPLOAD_BYTES:-52428800}
+    volumes:
+      - muzlove_uploads:/var/lib/muzlove/uploads
     # Keep the application bound to localhost. A reverse proxy will provide HTTPS on the VPS.
     ports:
       - "127.0.0.1:18080:8080"
 
 volumes:
   muzlove_data:
+  muzlove_uploads:

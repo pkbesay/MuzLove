@@ -1,6 +1,6 @@
 # MuzLove Backend
 
-Spring Boot backend for MuzLove. It provides account registration, login, token refresh, profile lookup, logout, and per-account synchronization.
+Spring Boot backend for MuzLove. It provides account registration, login, token refresh, profile lookup, logout, per-account synchronization, and authenticated audio uploads.
 
 ## Requirements
 
@@ -36,12 +36,29 @@ The backend is intentionally published only on `127.0.0.1:18080`. On a VPS, put 
 - `POST /api/auth/logout` (Bearer access token required)
 - `GET /api/sync` (Bearer access token required)
 - `PUT /api/sync` (Bearer access token required)
+- `POST /api/tracks/uploads` (Bearer access token required, multipart form)
 
-## Database persistence
+### Audio upload
 
-PostgreSQL data is stored in the Docker named volume `muzlove_data`. The volume is not part of this Git repository. Back it up separately before migrations or server changes.
+Send a `multipart/form-data` request to `POST /api/tracks/uploads` with these fields:
 
-**Warning:** `docker compose down -v` removes the named database volume and its data. Use `docker compose down` when you only need to stop the services.
+- `file`: audio file (MP3, M4A, AAC, WAV, OGG or FLAC)
+- `title`: track title (1–200 characters)
+- `artist`: artist (1–200 characters)
+- `album`: optional album (up to 200 characters)
+- `durationMs`: duration in milliseconds (1 ms to 24 hours)
+
+The default maximum audio file size is 50 MiB. It can be changed with `MUZLOVE_MAX_UPLOAD_BYTES`; the multipart request limits can be changed with `MUZLOVE_MAX_UPLOAD_SIZE` and `MUZLOVE_MAX_REQUEST_SIZE`.
+
+The server detects the supported container signature instead of trusting the submitted filename or MIME type. It generates a random filename, calculates SHA-256, rejects duplicate uploads by the same account, and stores audio outside the public web root. The supplied title, artist, album and duration are metadata from the client; the server does not decode or independently verify the audio duration in this first upload iteration.
+
+A successful upload returns HTTP 201 and the track metadata, including its new track ID. The storage path is never returned to the client.
+
+## File and database persistence
+
+PostgreSQL data is stored in the Docker named volume `muzlove_data`. Uploaded audio is stored separately in the Docker named volume `muzlove_uploads`, mounted privately at `/var/lib/muzlove/uploads` inside the backend container. Back up both volumes. The volume data is not part of this Git repository.
+
+**Warning:** `docker compose down -v` removes both named volumes and permanently deletes the database and uploaded audio. Use `docker compose down` when you only need to stop the services.
 
 ## Secrets and user data
 
