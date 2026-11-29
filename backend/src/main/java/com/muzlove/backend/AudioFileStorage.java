@@ -231,6 +231,50 @@ public class AudioFileStorage {
         }
     }
 
+    /**
+     * Opens a stored audio file for streaming. Only a safe two-segment
+     * relative storage key is accepted; symbolic links are not followed.
+     */
+    public InputStream openStream(String storageKey) {
+        if (storageKey == null
+                || !storageKey.matches(
+                        "[A-Za-z0-9_-]+/[A-Za-z0-9][A-Za-z0-9._-]{0,200}\\.(mp3|m4a|aac|wav|ogg|flac)"
+                )) {
+            throw audioNotFound();
+        }
+
+        Path file = root.resolve(storageKey).normalize();
+        Path parent = file.getParent();
+
+        if (!file.startsWith(root)
+                || parent == null
+                || !parent.startsWith(root)
+                || !Files.isDirectory(parent, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                || !Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                || !Files.isReadable(file)) {
+            throw audioNotFound();
+        }
+
+        try {
+            return Files.newInputStream(file, StandardOpenOption.READ);
+        } catch (java.nio.file.NoSuchFileException exception) {
+            throw audioNotFound();
+        } catch (IOException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Could not read the audio file.",
+                    exception
+            );
+        }
+    }
+
+    private ResponseStatusException audioNotFound() {
+        return new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Audio file not found."
+        );
+    }
+
     private ResponseStatusException tooLarge() {
         return new ResponseStatusException(
                 HttpStatus.PAYLOAD_TOO_LARGE,
