@@ -48,7 +48,7 @@ public class AuthSession {
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
-    // Refresh Token expiration
+    // Refresh Token expiration (sliding 30-day idle timeout)
     @Column(name = "refresh_expires_at")
     private Instant refreshExpiresAt;
 
@@ -105,6 +105,23 @@ public class AuthSession {
         this.expiresAt = newExpiresAt;
         this.refreshTokenHash = newRefreshTokenHash;
         this.refreshExpiresAt = newRefreshExpiresAt;
+    }
+
+    /**
+     * Extends the refresh-token idle timeout after a successful authenticated
+     * request. An expired or legacy refresh session must never be revived.
+     */
+    public void extendRefreshExpiry(
+            Instant now,
+            Instant newRefreshExpiresAt
+    ) {
+        if (refreshTokenHash != null
+                && refreshExpiresAt != null
+                && refreshExpiresAt.isAfter(now)
+                && newRefreshExpiresAt != null
+                && newRefreshExpiresAt.isAfter(refreshExpiresAt)) {
+            this.refreshExpiresAt = newRefreshExpiresAt;
+        }
     }
 
     public void revoke(Instant time) {
