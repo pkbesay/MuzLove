@@ -1,3 +1,4 @@
+
 package com.muzlove.backend;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -224,8 +225,14 @@ public class UserSyncService {
             if (payload.playlists == null) payload.playlists = new ArrayList<>();
             return payload;
         } catch (JsonProcessingException | RuntimeException exception) {
-            // A damaged sync document must not make login or the rest of the API unavailable.
-            return new SyncRequest();
+            // Never replace damaged stored data with an empty sync document.
+            // Returning HTTP 500 prevents GET from showing false empty data
+            // and prevents PUT from overwriting the damaged document.
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Stored sync data is corrupted; no changes were saved.",
+                    exception
+            );
         }
     }
 
