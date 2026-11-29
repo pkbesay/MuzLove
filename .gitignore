@@ -13,3 +13,31 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Backend build output
+**/target/
+
+# Runtime data, logs and database backups
+**/postgres_data/
+**/pgdata/
+**/db_data/
+**/logs/
+*.log
+*.dump
+*.backup
+*.bak
+*.sql.gz
+
+# Signing material and private keys
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.pfx
