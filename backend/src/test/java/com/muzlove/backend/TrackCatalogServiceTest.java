@@ -176,6 +176,38 @@ class TrackCatalogServiceTest {
     }
 
     @Test
+    void sharedAudioCanBeStreamedByDifferentAccounts() throws IOException {
+        User alice = createUser("stream_shared_alice");
+        User bob = createUser("stream_shared_bob");
+
+        byte[] audioBytes = new byte[2048];
+        audioBytes[0] = 'I';
+        audioBytes[1] = 'D';
+        audioBytes[2] = '3';
+
+        String storageKey = "catalog/" + UUID.randomUUID() + ".mp3";
+        Path audioFile = STORAGE_DIRECTORY.resolve(storageKey);
+        Files.createDirectories(audioFile.getParent());
+        Files.write(audioFile, audioBytes);
+
+        Track sharedTrack = createTrack(
+                null, "Shared audio", storageKey, 'g'
+        );
+
+        try (InputStream input = catalogService
+                .openAudio(alice.getId(), sharedTrack.getId())
+                .inputStream()) {
+            assertArrayEquals(audioBytes, input.readAllBytes());
+        }
+
+        try (InputStream input = catalogService
+                .openAudio(bob.getId(), sharedTrack.getId())
+                .inputStream()) {
+            assertArrayEquals(audioBytes, input.readAllBytes());
+        }
+    }
+
+    @Test
     void rejectsInvalidPagination() {
         User alice = createUser("catalog_paging");
 
